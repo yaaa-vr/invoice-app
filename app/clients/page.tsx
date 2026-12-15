@@ -11,7 +11,7 @@ async function ClientsContent() {
   });
 
   return (
-    <main className="mx-auto max-w-2xl p-8">
+    <main className="mx-auto w-full max-w-2xl p-8">
       <h1 className="text-2xl font-bold">Clients</h1>
 
       <form action={createClient} className="mt-6 grid gap-3">
