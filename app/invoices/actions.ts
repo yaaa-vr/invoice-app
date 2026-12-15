@@ -60,3 +60,19 @@ export async function createInvoice(input: InvoiceInput) {
   revalidatePath("/invoices");
   redirect("/invoices");
 }
+const statusSchema = z.enum(["DRAFT", "SENT", "PAID"]);
+
+export async function updateInvoiceStatus(formData: FormData) {
+  const user = await getDbUser();
+
+  const id = formData.get("id");
+  const status = statusSchema.safeParse(formData.get("status"));
+  if (typeof id !== "string" || !status.success) return;
+
+  // Only updates if the invoice belongs to the logged-in user
+  await prisma.invoice.updateMany({
+    where: { id, userId: user.id },
+    data: { status: status.data },
+  });
+  revalidatePath("/invoices");
+}
