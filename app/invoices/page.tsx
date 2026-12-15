@@ -3,6 +3,7 @@ import Link from "next/link";
 import { prisma } from "../../src/lib/prisma";
 import { getDbUser } from "../../src/lib/user";
 import { calculateTotals, formatMoney } from "../../src/lib/money";
+import { updateInvoiceStatus } from "./actions";
 
 const badge: Record<string, string> = {
   DRAFT: "bg-gray-500/20 text-gray-300",
@@ -10,6 +11,26 @@ const badge: Record<string, string> = {
   PAID: "bg-green-500/20 text-green-300",
   OVERDUE: "bg-red-500/20 text-red-300",
 };
+
+function StatusButton({
+  id,
+  status,
+  label,
+}: {
+  id: string;
+  status: string;
+  label: string;
+}) {
+  return (
+    <form action={updateInvoiceStatus}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="status" value={status} />
+      <button type="submit" className="text-xs underline opacity-80">
+        {label}
+      </button>
+    </form>
+  );
+}
 
 async function InvoicesContent() {
   const user = await getDbUser();
@@ -55,13 +76,22 @@ async function InvoicesContent() {
                   Due {inv.dueDate.toLocaleDateString("en-US")}
                 </p>
               </div>
-              <div className="text-right">
+              <div className="grid justify-items-end gap-1">
                 <p className="font-bold">{formatMoney(total)}</p>
                 <span
-                  className={`mt-1 inline-block rounded px-2 py-0.5 text-xs ${badge[status]}`}
+                  className={`inline-block rounded px-2 py-0.5 text-xs ${badge[status]}`}
                 >
                   {status}
                 </span>
+                {inv.status === "DRAFT" && (
+                  <StatusButton id={inv.id} status="SENT" label="Mark as sent" />
+                )}
+                {inv.status === "SENT" && (
+                  <StatusButton id={inv.id} status="PAID" label="Mark as paid" />
+                )}
+                {inv.status === "PAID" && (
+                  <StatusButton id={inv.id} status="SENT" label="Undo paid" />
+                )}
               </div>
             </li>
           );
