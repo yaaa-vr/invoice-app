@@ -40,7 +40,9 @@ async function InvoicesContent() {
     orderBy: { createdAt: "desc" },
   });
 
-  const now = new Date();
+    // An invoice is overdue only after its due date has passed
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
 
   return (
     <main className="mx-auto w-full max-w-3xl p-8">
@@ -62,7 +64,9 @@ async function InvoicesContent() {
           const { total } = calculateTotals(inv.items, inv.taxRate, inv.discount);
           // A sent invoice past its due date counts as overdue
           const status =
-            inv.status === "SENT" && inv.dueDate < now ? "OVERDUE" : inv.status;
+                       inv.status === "SENT" && inv.dueDate < startOfToday
+              ? "OVERDUE"
+              : inv.status;
 
           return (
             <li
