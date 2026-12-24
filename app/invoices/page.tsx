@@ -92,6 +92,13 @@ async function InvoicesContent() {
                 {inv.status === "PAID" && (
                   <StatusButton id={inv.id} status="SENT" label="Undo paid" />
                 )}
+                <a
+                         href={`/invoices/${inv.id}/pdf`}
+                  target="_blank"
+                      className="text-xs underline opacity-80"
+                    >
+                 View PDF
+                </a>
               </div>
             </li>
           );
