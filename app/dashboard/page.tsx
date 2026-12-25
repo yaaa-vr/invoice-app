@@ -4,6 +4,7 @@ import { prisma } from "../../src/lib/prisma";
 import { getDbUser } from "../../src/lib/user";
 import { calculateTotals, formatMoney } from "../../src/lib/money";
 import Greeting from "../../src/components/greeting";
+import AreaChart from "../../src/components/area-chart";
 
 const pill: Record<string, string> = {
   DRAFT: "bg-border text-muted",
@@ -76,7 +77,11 @@ async function DashboardContent() {
   });
 
   const money = (cents: number) => formatMoney(cents, user.currency);
-  const maxMonth = Math.max(...months.map((m) => m.total), 1);
+  const points = months.map((m) => ({
+    label: m.label,
+    value: m.total,
+    display: money(m.total),
+  }));
   const firstName =
     user.name?.split(" ")[0] ?? user.email.split("@")[0] ?? "there";
 
@@ -115,28 +120,10 @@ async function DashboardContent() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <div className="card bg-sidebar text-white" style={{ background: "var(--sidebar)" }}>
+        <div className="card text-white" style={{ background: "var(--sidebar)" }}>
           <p className="font-semibold">Income, last 6 months</p>
-          <p className="mt-2 text-3xl font-semibold">{money(earned)}</p>
-          <div className="mt-4 flex h-40 gap-3">
-            {months.map((m) => (
-              <div
-                key={m.key}
-                className="flex h-full flex-1 flex-col items-center gap-1"
-              >
-                <span className="h-4 text-xs text-sidebar-text">
-                  {m.total > 0 ? money(m.total) : ""}
-                </span>
-                <div className="flex w-full flex-1 items-end">
-                  <div
-                    className="w-full rounded-t bg-[#7bc49a]"
-                    style={{ height: `${(m.total / maxMonth) * 100}%` }}
-                  />
-                </div>
-                <span className="text-xs text-sidebar-text">{m.label}</span>
-              </div>
-            ))}
-          </div>
+          <p className="mb-4 mt-2 text-3xl font-semibold">{money(earned)}</p>
+          <AreaChart points={points} />
         </div>
 
         <div className="card">
