@@ -3,12 +3,28 @@ import Link from "next/link";
 import { prisma } from "../../src/lib/prisma";
 import { getDbUser } from "../../src/lib/user";
 import { calculateTotals, formatMoney } from "../../src/lib/money";
+import Greeting from "../../src/components/greeting";
 
-function StatCard({ label, value }: { label: string; value: string }) {
+const pill: Record<string, string> = {
+  DRAFT: "bg-border text-muted",
+  SENT: "bg-accent-soft text-accent",
+  PAID: "bg-success-soft text-success",
+  OVERDUE: "bg-danger-soft text-danger",
+};
+
+function StatCard({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone?: string;
+}) {
   return (
-    <div className="rounded border p-4">
-      <p className="text-sm opacity-70">{label}</p>
-      <p className="mt-1 text-2xl font-bold">{value}</p>
+    <div className="card">
+      <p className="text-sm text-muted">{label}</p>
+      <p className={`mt-1 text-2xl font-semibold ${tone ?? ""}`}>{value}</p>
     </div>
   );
 }
@@ -42,88 +58,119 @@ async function DashboardContent() {
 
   const rows = invoices.map((inv) => {
     const { total } = calculateTotals(inv.items, inv.taxRate, inv.discount);
+    const status =
+      inv.status === "SENT" && inv.dueDate < startOfToday
+        ? "OVERDUE"
+        : inv.status;
+
     if (inv.status === "PAID") {
       earned += total;
       const key = `${inv.issueDate.getFullYear()}-${inv.issueDate.getMonth()}`;
       const month = months.find((m) => m.key === key);
       if (month) month.total += total;
     }
-    if (inv.status === "SENT") {
-      if (inv.dueDate < startOfToday) overdue += total;
-      else pending += total;
-    }
-    return { inv, total };
+    if (status === "OVERDUE") overdue += total;
+    if (status === "SENT") pending += total;
+
+    return { inv, total, status };
   });
 
   const money = (cents: number) => formatMoney(cents, user.currency);
   const maxMonth = Math.max(...months.map((m) => m.total), 1);
+  const firstName =
+    user.name?.split(" ")[0] ?? user.email.split("@")[0] ?? "there";
 
   return (
-    <main className="mx-auto w-full max-w-3xl p-8">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">
-          Welcome, {user.name ?? user.email}
-        </h1>
-        <div className="flex gap-4 text-sm underline">
-          <Link href="/clients">Clients</Link>
-          <Link href="/invoices">Invoices</Link>
+    <main className="mx-auto grid w-full max-w-6xl gap-4 p-4 md:p-6">
+      <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
+        <div
+          className="card flex min-h-64 flex-col justify-center"
+          style={{
+            background: "linear-gradient(135deg, var(--accent-soft), var(--card))",
+          }}
+        >
+          <p className="text-lg text-muted">
+            <Greeting />,
+          </p>
+          <h1 className="font-display text-5xl leading-tight md:text-6xl">
+            {firstName}.
+          </h1>
+          <p className="mt-2 text-muted">
+            Here’s your business overview for today.
+          </p>
+          <Link
+            href="/invoices/new"
+            className="mt-5 w-fit rounded-full bg-sidebar px-5 py-3 text-sm font-medium text-white"
+          >
+            Create invoice →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <StatCard label="Total invoices" value={String(invoices.length)} />
+          <StatCard label="Earned" value={money(earned)} />
+          <StatCard label="Pending" value={money(pending)} />
+          <StatCard label="Overdue" value={money(overdue)} tone="text-danger" />
         </div>
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        <StatCard label="Earned" value={money(earned)} />
-        <StatCard label="Pending" value={money(pending)} />
-        <StatCard label="Overdue" value={money(overdue)} />
-      </div>
-
-      <h2 className="mt-10 text-lg font-bold">Income, last 6 months</h2>
-      <div className="mt-3 flex h-48 gap-3 rounded border p-4">
-        {months.map((m) => (
-          <div
-            key={m.key}
-            className="flex h-full flex-1 flex-col items-center gap-1"
-          >
-            <span className="h-4 text-xs opacity-70">
-              {m.total > 0 ? money(m.total) : ""}
-            </span>
-            <div className="flex w-full flex-1 items-end">
+      <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+        <div className="card bg-sidebar text-white" style={{ background: "var(--sidebar)" }}>
+          <p className="font-semibold">Income, last 6 months</p>
+          <p className="mt-2 text-3xl font-semibold">{money(earned)}</p>
+          <div className="mt-4 flex h-40 gap-3">
+            {months.map((m) => (
               <div
-                className="w-full rounded-t bg-white/80"
-                style={{ height: `${(m.total / maxMonth) * 100}%` }}
-              />
-            </div>
-            <span className="text-xs opacity-70">{m.label}</span>
+                key={m.key}
+                className="flex h-full flex-1 flex-col items-center gap-1"
+              >
+                <span className="h-4 text-xs text-sidebar-text">
+                  {m.total > 0 ? money(m.total) : ""}
+                </span>
+                <div className="flex w-full flex-1 items-end">
+                  <div
+                    className="w-full rounded-t bg-[#7bc49a]"
+                    style={{ height: `${(m.total / maxMonth) * 100}%` }}
+                  />
+                </div>
+                <span className="text-xs text-sidebar-text">{m.label}</span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
 
-      <div className="mt-10 flex items-center justify-between">
-        <h2 className="text-lg font-bold">Recent invoices</h2>
-        <Link href="/invoices/new" className="text-sm underline">
-          + New invoice
-        </Link>
+        <div className="card">
+          <div className="flex items-center justify-between">
+            <p className="font-semibold">Recent invoices</p>
+            <Link href="/invoices" className="text-sm underline">
+              View all
+            </Link>
+          </div>
+          <ul className="mt-4 grid gap-4">
+            {rows.length === 0 && (
+              <li className="text-muted">
+                No invoices yet. Create your first one.
+              </li>
+            )}
+            {rows.slice(0, 5).map(({ inv, total, status }) => (
+              <li key={inv.id} className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium">{inv.invoiceNumber}</p>
+                  <p className="text-sm text-muted">{inv.client.name}</p>
+                </div>
+                <div className="grid justify-items-end gap-1">
+                  <p className="font-semibold">{money(total)}</p>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${pill[status]}`}
+                  >
+                    {status.charAt(0) + status.slice(1).toLowerCase()}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-
-      <ul className="mt-3 grid gap-3">
-        {rows.length === 0 && (
-          <li className="opacity-60">No invoices yet. Create your first one.</li>
-        )}
-        {rows.slice(0, 5).map(({ inv, total }) => (
-          <li
-            key={inv.id}
-            className="flex items-center justify-between rounded border p-3"
-          >
-            <div>
-              <p className="font-medium">{inv.invoiceNumber}</p>
-              <p className="text-sm opacity-70">{inv.client.name}</p>
-            </div>
-            <div className="text-right">
-              <p className="font-bold">{money(total)}</p>
-              <p className="text-xs opacity-70">{inv.status}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
     </main>
   );
 }
