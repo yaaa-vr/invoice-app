@@ -16,16 +16,14 @@ async function NewInvoiceContent() {
     <main className="mx-auto grid w-full max-w-3xl gap-4 p-4 md:p-6">
       <div>
         <h1 className="font-display text-4xl">New invoice</h1>
-        <p className="mt-1 text-muted">
-          Totals update as you type.
-        </p>
+        <p className="mt-1 text-muted">Totals update as you type.</p>
       </div>
       {clients.length === 0 ? (
         <div className="card">
           <p>You need a client first.</p>
           <Link
             href="/clients"
-            className="mt-4 inline-block rounded-full bg-sidebar px-5 py-3 text-sm font-medium text-white"
+            className="btn btn-primary mt-4 inline-block rounded-full px-5 py-3 text-sm font-medium"
           >
             Add a client
           </Link>

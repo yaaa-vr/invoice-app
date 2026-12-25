@@ -13,7 +13,7 @@ const pill: Record<string, string> = {
 };
 
 const actionClass =
-  "rounded-full border px-3 py-1.5 text-xs font-medium hover:bg-accent-soft";
+  "btn btn-outline rounded-full px-3 py-1.5 text-xs font-medium";
 
 function StatusButton({
   id,
@@ -60,7 +60,7 @@ async function InvoicesContent() {
         </div>
         <Link
           href="/invoices/new"
-          className="rounded-full bg-sidebar px-5 py-3 text-sm font-medium text-white"
+          className="btn btn-primary rounded-full px-5 py-3 text-sm font-medium"
         >
           + New invoice
         </Link>

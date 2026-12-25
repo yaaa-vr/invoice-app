@@ -105,7 +105,7 @@ async function DashboardContent() {
           </p>
           <Link
             href="/invoices/new"
-            className="mt-5 w-fit rounded-full bg-sidebar px-5 py-3 text-sm font-medium text-white"
+            className="btn btn-primary mt-5 w-fit rounded-full px-5 py-3 text-sm font-medium"
           >
             Create invoice →
           </Link>
@@ -129,7 +129,7 @@ async function DashboardContent() {
         <div className="card">
           <div className="flex items-center justify-between">
             <p className="font-semibold">Recent invoices</p>
-            <Link href="/invoices" className="text-sm underline">
+            <Link href="/invoices" className="text-sm underline hover:text-accent">
               View all
             </Link>
           </div>

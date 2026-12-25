@@ -38,7 +38,7 @@ async function ClientsContent() {
           <input name="address" placeholder="Address (optional)" className={field} />
           <button
             type="submit"
-            className="rounded-full bg-sidebar px-5 py-3 text-sm font-medium text-white"
+            className="btn btn-primary rounded-full px-5 py-3 text-sm font-medium"
           >
             Add client
           </button>
@@ -64,7 +64,7 @@ async function ClientsContent() {
                 <input type="hidden" name="id" value={c.id} />
                 <button
                   type="submit"
-                  className="rounded-full bg-danger-soft px-3 py-1.5 text-xs font-semibold text-danger"
+                  className="btn rounded-full bg-danger-soft px-3 py-1.5 text-xs font-semibold text-danger"
                 >
                   Delete
                 </button>

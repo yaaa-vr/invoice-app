@@ -124,7 +124,7 @@ export default function InvoiceForm({
               type="button"
               onClick={() => removeItem(index)}
               disabled={items.length === 1}
-              className="col-span-2 text-danger disabled:opacity-30 sm:col-span-1"
+              className="btn col-span-2 text-danger disabled:opacity-30 sm:col-span-1"
               aria-label="Remove item"
             >
               ✕
@@ -134,7 +134,7 @@ export default function InvoiceForm({
         <button
           type="button"
           onClick={() => setItems([...items, { ...emptyItem }])}
-          className="w-fit rounded-full border px-4 py-2 text-sm font-medium hover:bg-accent-soft"
+          className="btn btn-outline w-fit rounded-full px-4 py-2 text-sm font-medium"
         >
           + Add item
         </button>
@@ -207,7 +207,7 @@ export default function InvoiceForm({
         type="button"
         onClick={submit}
         disabled={pending}
-        className="rounded-full bg-sidebar px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
+        className="btn btn-primary rounded-full px-5 py-3 text-sm font-medium disabled:opacity-50"
       >
         {pending ? "Saving..." : "Create invoice"}
       </button>

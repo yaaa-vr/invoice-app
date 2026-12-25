@@ -52,10 +52,10 @@ export default function Sidebar() {
             <Link
               key={l.href}
               href={l.href}
-              className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm ${
+              className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm transition-all duration-200 hover:translate-x-1 hover:text-white ${
                 isActive(l.href)
                   ? "bg-white/10 text-white"
-                  : "hover:bg-white/5"
+                  : "hover:bg-white/10"
               }`}
             >
               <Icon d={l.icon} />
@@ -65,7 +65,7 @@ export default function Sidebar() {
         </nav>
 
         <div className="mt-auto grid gap-4">
-          <div className="rounded-2xl border border-white/15 p-4 text-sm">
+          <div className="rounded-2xl border border-white/15 p-4 text-sm transition-colors duration-200 hover:border-white/40">
             <p className="font-semibold text-white">Upgrade to Pro</p>
             <p className="mt-1">Unlimited invoices, no watermark.</p>
           </div>
